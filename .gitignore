@@ -1,0 +1,44 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets: env files are never committed (keep the *.example templates)
+.env
+.env.*
+!.env.*.example
+**/.env
+**/.env.*
+!**/.env.*.example
+*.env
+supabase/.env.secrets
+.firebase/
+.supabase/
+service-account*.json
+*.jks
+*.keystore
+key.properties
+google-services.json
+
+# Prompts used to drive Claude Code (not part of the product)
+prompts/
+
+# Node / backend
+node_modules/
+backend/coverage/
+*.log
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+**/android/.gradle/
+**/android/local.properties
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+*.iml

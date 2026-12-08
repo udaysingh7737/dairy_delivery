@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dairy Fresh UI</title>
+<meta name="claude:search" content="Clickable prototype of a daily milk delivery product with three apps: a customer Android app, a dark rider app and a web admin panel. Tap through login, home, subscriptions, wallet recharge with bonus, calendar, badges, rider route marking with offline sync, and admin dashboard, demand and offers. Uses the Material 3 type scale and selectable option cards, with design notes beside each screen.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block">
+<style>
+/* VOICE shipped-product prototype, everyday and trustworthy
+   IDEA a milk bottle on the doorstep at dawn: white, milk-carton blue, butter accent; the rider app is the same at 5 AM
+   PICTURE the live phone itself, tappable end to end, with a browser frame for admin
+   COLOUR white, brand #1565C0, deep #0D47A1, butter #FFC21A; rider night slate #0E1116
+   TYPE Poppins on the Material 3 type scale (22/16/14/12 for app UI)
+   LAYOUT app switcher on top; phone left, screen list + notes + demo controls right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c111b);--ink:light-dark(#101828,#eef2f8);--muted:light-dark(#5b6575,#9aa6b8);--line:light-dark(#e4e9f1,#243046);--soft:light-dark(#f3f6fb,#131b29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible{outline:2px solid #1565C0;outline-offset:2px}
+.mi{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;font-feature-settings:'liga';font-size:22px;vertical-align:middle}
+.fill{font-variation-settings:'FILL' 1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="bottle" viewBox="0 0 40 48"><path d="M15 3h10v7l4 6v27a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V16l4-6z" fill="#fff" stroke="#1565C0" stroke-width="2"/><rect x="14" y="1" width="12" height="5" rx="1.5" fill="#1565C0"/><path d="M11 24h18v8H11z" fill="#E3F0FF"/></symbol>
+<symbol id="pouch" viewBox="0 0 40 48"><path d="M10 6h20l3 34a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4z" fill="#fff" stroke="#6D4C41" stroke-width="2"/><path d="M10 6l3-4h14l3 4" fill="#8D6E63"/><circle cx="20" cy="25" r="6" fill="#FFE8B0"/></symbol>
+<symbol id="curd" viewBox="0 0 40 48"><path d="M7 16h26l-3 26a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff" stroke="#0D47A1" stroke-width="2"/><ellipse cx="20" cy="16" rx="13" ry="4" fill="#E3F0FF" stroke="#0D47A1" stroke-width="2"/><path d="M11 28h18" stroke="#FFC21A" stroke-width="3"/></symbol>
+<symbol id="paneer" viewBox="0 0 40 48"><path d="M6 20l14-7 14 7v16l-14 7-14-7z" fill="#FFFDF5" stroke="#8D6E63" stroke-width="2"/><path d="M6 20l14 7 14-7M20 27v16" stroke="#8D6E63" stroke-width="2" fill="none"/></symbol>
+<symbol id="ghee" viewBox="0 0 40 48"><rect x="9" y="12" width="22" height="32" rx="5" fill="#FFD54F" stroke="#B26A00" stroke-width="2"/><rect x="8" y="6" width="24" height="8" rx="2" fill="#B26A00"/><rect x="13" y="22" width="14" height="10" rx="2" fill="#fff8e1"/></symbol>
+<symbol id="butter" viewBox="0 0 40 48"><rect x="5" y="18" width="30" height="18" rx="3" fill="#FFE082" stroke="#C49000" stroke-width="2"/><path d="M5 24h30" stroke="#C49000" stroke-width="2"/><rect x="9" y="12" width="16" height="8" rx="2" fill="#FFF3C4" stroke="#C49000" stroke-width="2"/></symbol>
+<symbol id="drop" viewBox="0 0 40 48"><path d="M20 3C14 14 7 22 7 31a13 13 0 0 0 26 0C33 22 26 14 20 3z" fill="#fff"/><path d="M14 30a6 6 0 0 0 5 7" stroke="#BBDEFB" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<style>
+.top{background:#1565C0;color:#fff;padding:18px max(4vw,16px)}
+.top .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.top h1{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:600;margin:0;letter-spacing:-.01em;flex:1 1 260px}
+.top h1 small{display:block;font-size:14px;font-weight:400;color:#d6e6ff;letter-spacing:0}
+.seg{display:flex;background:#0D47A1;border-radius:14px;padding:4px;gap:4px}
+.seg button{padding:10px 16px;border-radius:11px;font-weight:600;font-size:14px;color:#cfe0ff;display:flex;gap:6px;align-items:center;min-height:44px}
+.seg button[aria-pressed=true]{background:#fff;color:#0D47A1}
+.stage{max-width:1240px;margin:auto;padding:28px max(4vw,16px) 40px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:start}
+.stage.wide{grid-template-columns:minmax(0,1fr)}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.dev{justify-self:center}}
+</style>
+<header class="top"><div class="in">
+<h1>Dairy Fresh, clickable UI<small>Tap through it like the real app. Names, products and amounts are sample data.</small></h1>
+<div class="seg" role="group" aria-label="App">
+<button id="ap-customer" data-app="customer" aria-pressed="true"><span class="mi">person</span>Customer</button>
+<button id="ap-rider" data-app="rider" aria-pressed="false"><span class="mi">two_wheeler</span>Rider</button>
+<button id="ap-admin" data-app="admin" aria-pressed="false"><span class="mi">dashboard</span>Admin</button>
+</div></div></header>
+
+<style>
+.dev{width:360px;max-width:100%}
+.scr{width:360px;max-width:100%;height:760px;border-radius:44px;border:10px solid #111827;background:#F6F8FC;color:#101828;overflow:hidden;position:relative;display:flex;flex-direction:column;font-size:14px;line-height:20px}
+.scr.dk{background:#0E1116;color:#F2F5F9}
+.sb{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;font-weight:600}
+.sb .mi{font-size:15px}
+.ab{flex:none;display:flex;align-items:center;gap:8px;padding:4px 12px 8px 16px;min-height:56px}
+.ab h2{flex:1;margin:0}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.ib:hover{background:#0000000d}
+.dk .ib:hover{background:#ffffff12}
+.body{flex:1;overflow-y:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.nb{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #E4E9F1;padding:8px 4px 16px}
+.nb button{display:grid;justify-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:500;color:#5b6575}
+.nb .mi{padding:4px 20px;border-radius:999px}
+.nb [aria-current=page]{color:#0D47A1;font-weight:600}
+.nb [aria-current=page] .mi{background:#E3F0FF;font-variation-settings:'FILL' 1}
+/* Material 3 type scale */
+.hS{font-size:24px;line-height:32px;font-weight:600}
+.tL{font-size:22px;line-height:28px;font-weight:600}
+.tM{font-size:16px;line-height:24px;font-weight:600}
+.tS{font-size:14px;line-height:20px;font-weight:600}
+.bL{font-size:16px;line-height:24px}
+.bM{font-size:14px;line-height:20px}
+.bS{font-size:12px;line-height:16px;color:#5b6575}
+.dk .bS{color:#9AA4B2}
+.lM{font-size:12px;line-height:16px;font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd{background:#fff;border:1px solid #E4E9F1;border-radius:20px;padding:16px}
+.dk .cd{background:#171C24;border-color:#262f3d}
+.row{display:flex;align-items:center;gap:12px}
+.sp{flex:1}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;font-weight:600;font-size:16px;background:#1565C0;color:#fff;width:100%}
+.btn:hover{background:#0D47A1}
+.btn.o{background:#fff;color:#1565C0;box-shadow:inset 0 0 0 1.5px #c9dbf5}
+.btn.t{background:#E3F0FF;color:#0D47A1}
+.btn[disabled]{background:#d7dee9;color:#7b8596;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:12px;line-height:20px;font-weight:600;white-space:nowrap}
+.th{width:44px;height:44px;border-radius:14px;background:#EEF4FD;display:grid;place-items:center;flex:none}
+.th svg{width:26px;height:32px}
+.dk .th{background:#222A36}
+/* option cards: one style for every choice in all apps */
+.opts{display:grid;gap:8px}
+.opts.g2{grid-template-columns:1fr 1fr}
+.opts.g3{grid-template-columns:repeat(3,1fr)}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px #E1E7F0;min-height:56px;position:relative;transition:box-shadow .15s,background .15s}
+.opt:hover{box-shadow:inset 0 0 0 1.5px #9fc0ea}
+.opt[aria-checked=true]{background:#EEF4FD;box-shadow:inset 0 0 0 2px #1565C0}
+.opt .ic{width:40px;height:40px;border-radius:12px;background:#EEF4FD;display:grid;place-items:center;flex:none;color:#1565C0}
+.opt[aria-checked=true] .ic{background:#1565C0;color:#fff}
+.opt .rd{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px #b7c3d4;flex:none}
+.opt[aria-checked=true] .rd{box-shadow:inset 0 0 0 6px #1565C0}
+.opt.col{flex-direction:column;align-items:flex-start;gap:4px}
+.opt .rib{position:absolute;top:-8px;right:10px;background:#FFC21A;color:#3d2a00;font-size:11px;line-height:16px;font-weight:700;padding:1px 8px;border-radius:999px}
+.dk .opt{background:#171C24;box-shadow:inset 0 0 0 1.5px #2d3747}
+.dk .opt .ic{background:#222A36;color:#cfe0ff}
+.dk .opt[aria-checked=true]{background:#2a1515;box-shadow:inset 0 0 0 2px #F87171}
+.dk .opt[aria-checked=true] .ic{background:#F87171;color:#2a0b0b}
+.act{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:18px;background:#fff;border:1px solid #E4E9F1;min-height:96px}
+.act:hover{border-color:#9fc0ea}
+.act .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.pill{background:#FFF4CC;color:#6b4800;border-radius:12px;padding:8px 12px;font-size:12px;line-height:16px;display:flex;gap:8px;align-items:center}
+.step{display:flex;align-items:center;gap:4px;background:#EEF4FD;border-radius:14px;padding:4px}
+.step button{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#0D47A1}
+.step button:last-child{background:#1565C0;color:#fff}
+.step b{min-width:28px;text-align:center;font-size:16px}
+.scrim{position:absolute;inset:0;background:#0b1220a8;display:flex;align-items:flex-end;z-index:3;animation:fade .15s}
+.sheet{background:#fff;border-radius:28px 28px 0 0;padding:8px 16px 20px;width:100%;display:grid;gap:12px;max-height:88%;overflow-y:auto;animation:up .2s ease-out}
+.dk .sheet{background:#171C24;border-top:1px solid #2d3747}
+.grab{width:32px;height:4px;border-radius:9px;background:#cfd6e2;margin:4px auto}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@keyframes fade{from{opacity:0}}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;background:#1f2937;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:4;animation:up .2s}
+</style>
+<main id="stage" class="stage">
+<div class="dev" id="dev"></div>
+<aside id="side"></aside>
+</main>
+
+<style>
+.side h2{font-size:22px;line-height:28px;font-weight:600;margin:0 0 4px}
+.side .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.list button{padding:8px 14px;border-radius:999px;font-size:14px;font-weight:500;box-shadow:inset 0 0 0 1px var(--line);min-height:40px}
+.list button[aria-current=true]{background:#1565C0;color:#fff;box-shadow:none}
+.note{background:var(--soft);border-radius:18px;padding:16px 18px;margin-bottom:16px}
+.note h3{font-size:16px;margin:0 0 6px}
+.note ul{margin:0;padding-left:18px;font-size:14px;line-height:22px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.ctl button{display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500;min-height:44px}
+.ctl button[aria-pressed=true]{background:#FFC21A;color:#3d2a00;box-shadow:none}
+.ts{width:100%;border-collapse:collapse;font-size:13px}
+.ts td{padding:5px 0;border-bottom:1px solid var(--line)}
+.ts td:last-child{text-align:right;color:var(--muted);white-space:nowrap}
+</style>
+
+<style>
+.web{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#F6F8FC;color:#101828;min-width:1000px;font-size:14px;line-height:20px}
+.wb{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#e8edf5;border-bottom:1px solid #d9e0ea}
+.wb i{width:11px;height:11px;border-radius:50%;background:#cfd6e2}
+.wb span{margin-left:12px;background:#fff;border-radius:8px;padding:3px 12px;font-size:12px;color:#5b6575}
+.adm{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:640px}
+.rail{background:#0D47A1;color:#dbe8ff;padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.rail .lo{display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:16px;padding:4px 12px 18px}
+.rail .lo svg{width:24px;height:28px}
+.rail button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;font-weight:500;font-size:14px;min-height:44px}
+.rail button:hover{background:#ffffff14}
+.rail button[aria-current=page]{background:#1565C0;color:#fff;font-weight:600}
+.rail .ct{margin-left:auto;background:#FFC21A;color:#3d2a00;border-radius:999px;font-size:11px;font-weight:700;padding:0 8px}
+.am{padding:24px 28px;display:grid;gap:16px;align-content:start}
+.kp{display:grid;grid-template-columns:1.6fr repeat(4,minmax(0,1fr));gap:12px}
+.k{background:#fff;border:1px solid #E4E9F1;border-radius:18px;padding:14px 16px}
+.k .v{font-size:28px;line-height:36px;font-weight:600}
+table.t{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E4E9F1;border-radius:18px;overflow:hidden}
+.t th{text-align:left;font-size:12px;line-height:16px;color:#5b6575;font-weight:600;padding:12px 14px;background:#fafbfd;border-bottom:1px solid #E4E9F1}
+.t td{padding:12px 14px;border-bottom:1px solid #eef1f6;vertical-align:middle}
+.t .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sbar{display:flex;height:10px;border-radius:9px;overflow:hidden;background:#eef1f6;min-width:160px}
+.sbar i{display:block;height:100%}
+.tw{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.sw{display:inline-block;width:44px;height:26px;border-radius:99px;background:#cfd6e2;position:relative;vertical-align:middle}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:#1565C0}.sw.on::after{left:21px}
+</style>
+
+<script>
+{
+const P=[{id:'cow',n:'Cow Milk',u:'500 ml',p:3000,a:'bottle'},{id:'buf',n:'Buffalo Milk',u:'500 ml',p:3800,a:'pouch'},{id:'curd',n:'Curd',u:'400 g',p:4000,a:'curd'},{id:'pan',n:'Paneer',u:'200 g',p:9000,a:'paneer'},{id:'ghee',n:'Ghee',u:'500 ml',p:32000,a:'ghee'},{id:'but',n:'Butter',u:'100 g',p:5600,a:'butter'}];
+const pr=id=>P.find(x=>x.id===id);
+const rs=p=>'₹'+(p/100).toLocaleString('en-IN',{maximumFractionDigits:p%100?2:0});
+const art=(a,w=26,h=32)=>`<svg width="${w}" height="${h}" aria-hidden="true"><use href="#${a}"/></svg>`;
+const fresh=()=>({app:'customer',c:'login',r:'shift',a:'dash',login:1,late:false,bal:140000,streak:12,tom:[{id:'cow',q:2,s:'sub'}],tomSt:'scheduled',skipFrom:null,
+ sub:{pid:'cow',q:2,f:'days',d:[1,3,5],start:'Tue, 8 Dec'},amt:200000,txns:[{k:'delivery',t:'Delivery · Mon, 7 Dec',x:'Intro offer: saved ₹58',v:-200,b:140000},{k:'bonus',t:'Recharge bonus',x:'₹100 on ₹2,000',v:10000,b:140200},{k:'recharge',t:'Recharge',x:'UPI · Razorpay test',v:200000,b:130200}],
+ plans:[{pid:'cow',q:2,f:'Daily',since:'21 Nov'},{pid:'curd',q:1,f:'Mon, Wed, Fri',since:'1 Dec'}],day:5,sheet:null,toast:'',
+ online:false,stopSel:null,reason:'gate',stops:[{n:'Ankit Sharma',ad:'A-12, Lake View Apts',it:[['cow',2]],st:'delivered',sy:1},{n:'Meera Iyer',ad:'A-18, Lake View Apts',it:[['buf',1]],st:'delivered',sy:1},{n:'Karan Gill',ad:'7, Rose Lane',it:[['cow',1],['pan',1]],st:'delivered',sy:1},{n:'Farah Khan',ad:'9, Rose Lane',it:[['cow',2]],st:'not',rs:'Customer unavailable',sy:0},{n:'Priya Menon',ad:'B-204, Lake View Apts, Sector 12',it:[['cow',2],['curd',1]],ins:'Hang the bag on the gate',st:'open'},{n:'Rahul Verma',ad:'14, Green Park Lane',it:[['cow',1]],ins:'Ring bell twice',st:'open'},{n:'Sunita Rao',ad:'C-11, Orchid Residency',it:[['buf',2],['butter',1]],st:'open'},{n:'Dev Patel',ad:'C-15, Orchid Residency',it:[['cow',1]],st:'open'}],
+ offers:[true,true,false]});
+let S=fresh();
+const el=id=>document.getElementById(id);
+const tomTotal=()=>S.tom.reduce((t,i)=>t+pr(i.id).p*i.q,0);
+const sb=(t,dark)=>`<div class="sb" ${dark?'':''}><span>${t}</span><span><span class="mi">${S.online||!dark?'signal_cellular_alt':'signal_cellular_off'}</span><span class="mi">battery_full</span></span></div>`;
+const nav=cur=>`<nav class="nb">${[['home','home','Home'],['plans','repeat','Plans'],['cal','calendar_month','Calendar'],['wallet','account_balance_wallet','Wallet']].map(([k,i,l])=>`<button data-go="${k}" ${cur===k?'aria-current="page"':''}><span class="mi">${i}</span>${l}</button>`).join('')}</nav>`;
+const ab=(t,back,extra='')=>`<div class="ab">${back?`<button class="ib" data-go="${back}" aria-label="Back"><span class="mi">arrow_back</span></button>`:''}<h2 class="tL">${t}</h2>${extra}</div>`;
+const chipSt={scheduled:['#E3F0FF','#0D47A1','Scheduled'],skipped:['#EEEEEE','#616161','Skipped'],delivered:['#E8F5E9','#1B5E20','Delivered']};
+const chip=s=>{const c=chipSt[s];return `<span class="chip" style="background:${c[0]};color:${c[1]}">${c[2]}</span>`};
+
+const C={};
+C.login=()=>`<div class="scr" style="background:#fff">${sb('6:40 PM')}
+<div style="background:linear-gradient(180deg,#1565C0,#0D47A1);margin-top:-30px;padding-top:30px;height:300px;display:grid;place-items:center;border-radius:0 0 40px 40px">
+<svg viewBox="0 0 200 200" width="190" height="190" aria-hidden="true"><circle cx="100" cy="112" r="70" fill="#1a73d9"/><ellipse cx="100" cy="174" rx="58" ry="8" fill="#0a3a80"/><g transform="translate(56 40) scale(1.6)"><use href="#bottle"/></g><g transform="translate(100 96) scale(1.1)"><use href="#curd"/></g><circle cx="44" cy="58" r="4" fill="#FFC21A"/></svg></div>
+<div class="body" style="padding-top:24px;gap:16px">
+<div><div class="hS">Fresh milk at your door</div><div class="bM" style="color:#5b6575">Delivered every morning, 5–7 AM</div></div>
+${S.login===1?`<label class="bS" for="ph">Mobile number</label>
+<div style="display:flex;align-items:center;gap:10px;height:56px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #1565C0;padding:0 14px;margin-top:-10px"><span class="bL" style="color:#5b6575">+91</span><input id="ph" value="90000 00001" inputmode="tel" style="border:0;outline:0;font:16px Poppins;flex:1;background:none"></div>
+<button class="btn" data-do="otp">Send OTP</button>`:`<div class="tS">Enter the OTP sent to +91 90000 00001</div>
+<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">${'123456'.split('').map((d,i)=>`<b style="height:52px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#fff;box-shadow:inset 0 0 0 ${i<5?'1.5px #c9dbf5':'2px #1565C0'}">${i<5?d:''}</b>`).join('')}</div>
+<div class="pill"><span class="mi" style="font-size:18px">info</span>Demo mode: the OTP is 123456</div>
+<button class="btn" data-do="verify">Verify</button>
+<button class="tS" style="color:#1565C0;text-align:center" data-do="back1">Change number</button>`}
+</div></div>`;
+
+C.home=()=>{const tot=tomTotal(),daily=6000,low=S.bal<daily*2;const lockTxt=S.late?`Locked at 8:00 PM. Changes now apply from Wed, 9 Dec.`:`You can change this until 8:00 PM`;
+return `<div class="scr">${sb(S.late?'8:05 PM':'6:42 PM')}
+<div class="body" style="padding-top:0;gap:12px">
+<div style="background:linear-gradient(180deg,#1565C0,#0D47A1);color:#fff;margin:-30px -16px 0;padding:34px 16px 56px;border-radius:0 0 28px 28px">
+<div class="row"><div class="sp"><div class="bS" style="color:#cfe0ff">Good evening</div><div class="tL">Hello, Priya</div></div><button class="ib" data-go="badges" aria-label="Badges"><span class="mi" style="color:#fff">military_tech</span></button></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-56px">
+<button class="cd" style="padding:14px" data-go="wallet"><div class="bS">Wallet</div><div class="tL num" style="color:${low?'#C62828':'inherit'}">${rs(S.bal)}</div><div class="lM" style="color:#1565C0">Recharge ›</div></button>
+<button class="cd" style="padding:14px" data-go="badges"><div class="bS">Delivery streak</div><div class="tL">🔥 ${S.streak} days</div><div style="height:6px;border-radius:9px;background:#FFF0BF;margin:6px 0 4px"><i style="display:block;height:100%;width:${S.streak/30*100}%;background:#FFC21A;border-radius:9px"></i></div><div class="bS">${30-S.streak} to a free curd</div></button></div>
+${low?`<div class="cd row" style="background:#FFF3E0;border-color:#FFD8A8;padding:12px"><span class="mi" style="color:#EF6C00">account_balance_wallet</span><div class="sp"><div class="tS">Low balance</div><div class="bS">Keep ₹120 (2 days) so deliveries aren't skipped.</div></div><button class="chip" style="background:#EF6C00;color:#fff;padding:6px 12px" data-go="wallet">Recharge</button></div>`:''}
+<div class="cd">
+<div class="row"><div class="tM sp">Tomorrow · Tue, 8 Dec</div>${chip(S.tomSt)}</div>
+<div class="row" style="gap:8px;margin:10px 0 6px;padding:8px 10px;border-radius:12px;background:${S.late?'#FFF4CC':'#EEF4FD'};color:${S.late?'#6b4800':'#0D47A1'}"><span class="mi" style="font-size:18px">${S.late?'lock':'lock_open'}</span><span class="bS sp" style="color:inherit">${lockTxt}</span>${S.late?'':'<b class="lM num">1h 18m</b>'}</div>
+${S.tomSt==='skipped'?`<div class="bM" style="color:#5b6575;padding:6px 0">No delivery tomorrow. You won't be charged.</div>`:S.tom.map(i=>{const p=pr(i.id);return `<div class="row" style="padding:6px 0"><div class="th">${art(p.a,22,28)}</div><div class="sp"><div class="tS">${i.q} × ${p.n}${i.s==='addon'?' <span class="chip" style="background:#FFF4CC;color:#6b4800;padding:0 8px">add-on</span>':''}</div><div class="bS">${p.u}</div></div><span class="tS num">${rs(p.p*i.q)}</span></div>`}).join('')+`<div class="row" style="border-top:1px dashed #d6e0ee;padding-top:10px;margin-top:4px"><span class="tS sp">Total</span><span class="tM num">${rs(tot)}</span></div>`}
+</div>
+<div class="tS">Quick actions</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<button class="act" data-do="skip"><span class="ic" style="background:#EEEEEE"><span class="mi" style="color:#424242">skip_next</span></span><span><span class="tS" style="display:block">Skip tomorrow</span><span class="bS">${S.late?'Applies from Wed':'Till 8:00 PM'}</span></span></button>
+<button class="act" data-do="addon"><span class="ic" style="background:#FFF4CC"><span class="mi" style="color:#B26A00">add_shopping_cart</span></span><span><span class="tS" style="display:block">Add extra</span><span class="bS">One time, tomorrow</span></span></button>
+<button class="act" data-go="plans"><span class="ic" style="background:#E0F2F1"><span class="mi" style="color:#00838F">pause_circle</span></span><span><span class="tS" style="display:block">Pause / vacation</span><span class="bS">Pick dates</span></span></button>
+<button class="act" data-go="subscribe"><span class="ic" style="background:#E3F0FF"><span class="mi" style="color:#1565C0">add_circle</span></span><span><span class="tS" style="display:block">New plan</span><span class="bS">Daily, alternate, days</span></span></button>
+</div></div>${nav('home')}</div>`};
+
+C.subscribe=()=>{const s=S.sub,p=pr(s.pid),per=p.p*s.q;const W=['M','T','W','T','F','S','S'];
+return `<div class="scr">${sb('6:44 PM')}${ab('New plan','home')}
+<div class="body">
+<div class="tS">Product</div>
+<div style="display:grid;grid-auto-flow:column;grid-auto-columns:96px;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none">${P.map(x=>`<button class="opt col" role="radio" aria-checked="${x.id===s.pid}" data-pid="${x.id}" style="align-items:center;padding:10px 6px;text-align:center"><span>${art(x.a,30,36)}</span><span class="lM" style="display:block">${x.n}</span><span class="bS">${rs(x.p)}</span></button>`).join('')}</div>
+<div class="cd row" style="padding:12px 14px"><div class="sp"><div class="tS">Quantity per delivery</div><div class="bS">${p.u} · ${rs(p.p)} each</div></div><div class="step"><button data-q="-1" aria-label="Less"><span class="mi">remove</span></button><b>${s.q}</b><button data-q="1" aria-label="More"><span class="mi">add</span></button></div></div>
+<div class="tS">How often</div>
+<div class="opts" role="radiogroup">
+${[['daily','calendar_today','Daily','Every morning'],['alt','sync_alt','Alternate days','Every other day from the start date'],['days','event_repeat','Pick days','Only on the weekdays you choose']].map(([k,i,t,d])=>`<button class="opt" role="radio" aria-checked="${s.f===k}" data-f="${k}"><span class="ic"><span class="mi">${i}</span></span><span class="sp"><span class="tS" style="display:block">${t}</span><span class="bS">${d}</span></span><span class="rd"></span></button>`).join('')}
+</div>
+${s.f==='days'?`<div style="display:flex;justify-content:space-between">${W.map((w,i)=>`<button data-wd="${i+1}" aria-pressed="${s.d.includes(i+1)}" style="width:40px;height:40px;border-radius:50%;font-weight:600;${s.d.includes(i+1)?'background:#1565C0;color:#fff':'background:#fff;box-shadow:inset 0 0 0 1.5px #E1E7F0'}">${w}</button>`).join('')}</div>`:''}
+<button class="cd row" style="padding:12px 14px"><span class="mi" style="color:#1565C0">event</span><div class="sp"><div class="tS">Starts ${s.start}</div><div class="bS">${S.late?'Earliest Wed: tomorrow is locked':'Earliest: tomorrow · locks at 8:00 PM'}</div></div><span class="lM" style="color:#1565C0">Change</span></button>
+${s.pid==='cow'||s.pid==='buf'?`<div class="cd row" style="background:#FFF8E1;border-color:#FFE08A;padding:12px 14px"><span class="mi fill" style="color:#B26A00">local_offer</span><div class="sp"><div class="tS">Intro offer: ₹1 per unit</div><div class="bS" style="color:#6b4800">First 7 deliveries · you save about ${rs((p.p-100)*s.q*7)}</div></div></div>`:''}
+</div>
+<div style="padding:12px 16px 16px;background:#fff;border-top:1px solid #E4E9F1;display:flex;align-items:center;gap:14px"><div><div class="tM num">${rs(per)}</div><div class="bS">per delivery</div></div><button class="btn" style="flex:1" data-do="confirmSub">Review & confirm</button></div></div>`};
+
+C.plans=()=>`<div class="scr">${sb('6:45 PM')}${ab('My plans','',`<button class="chip" style="background:#1565C0;color:#fff;padding:8px 14px" data-go="subscribe"><span class="mi" style="font-size:18px">add</span>New</button>`)}
+<div class="body">
+${S.plans.map((x,i)=>{const p=pr(x.pid);return `<button class="cd row" data-go="manage"><div class="th">${art(p.a)}</div><div class="sp"><div class="tS">${x.q} × ${p.n}</div><div class="bS">${x.f} · since ${x.since}</div></div><span class="mi" style="color:#9AA4B2">chevron_right</span></button>`}).join('')}
+<div class="pill"><span class="mi" style="font-size:18px">schedule</span>Changes for tomorrow close at 8:00 PM tonight.</div>
+</div>${nav('plans')}</div>`;
+
+C.manage=()=>{const p=pr('cow');return `<div class="scr">${sb('6:45 PM')}${ab('Manage plan','plans')}
+<div class="body">
+<div class="cd row"><div class="th" style="width:56px;height:56px">${art(p.a,32,40)}</div><div class="sp"><div class="tM">2 × Cow Milk</div><div class="bS">Daily · since 21 Nov · ${rs(6000)} a day</div></div><span class="chip" style="background:#E8F5E9;color:#1B5E20">Active</span></div>
+<div class="tS">What do you want to do?</div>
+<div class="opts">
+${[['skip','skip_next','#EEEEEE','#424242','Skip tomorrow','No delivery on Tue, 8 Dec'],['skip2','event_busy','#EEF4FD','#1565C0','Skip another day','Pick any future date'],['pause','beach_access','#E0F2F1','#00838F','Pause for vacation','Your streak stays frozen'],['qty','exposure','#FFF4CC','#B26A00','Change quantity','From the next open day'],['cancel','cancel','#FDECEA','#C62828','Cancel plan','Stops after locked days']].map(([k,i,bg,fg,t,d])=>`<button class="opt" data-do="${k==='skip'?'skip':'toast'}" data-msg="${t}: saved (demo)"><span class="ic" style="background:${bg};color:${fg}"><span class="mi">${i}</span></span><span class="sp"><span class="tS" style="display:block">${t}</span><span class="bS">${d}</span></span><span class="mi" style="color:#9AA4B2">chevron_right</span></button>`).join('')}
+</div></div></div>`};
+
+C.wallet=()=>{const am=[50000,100000,200000,500000],bonus=a=>a>=200000?10000:0,b=bonus(S.amt);
+return `<div class="scr">${sb('6:46 PM')}${ab('Wallet')}
+<div class="body">
+<div style="background:linear-gradient(135deg,#1565C0,#0D47A1);color:#fff;border-radius:24px;padding:18px;position:relative;overflow:hidden"><svg viewBox="0 0 40 48" style="position:absolute;right:-8px;bottom:-16px;width:100px;height:120px;opacity:.16"><use href="#drop"/></svg><div class="bS" style="color:#cfe0ff">Balance</div><div class="num" style="font-size:32px;line-height:40px;font-weight:600">${rs(S.bal)}</div><div class="bS" style="color:#cfe0ff">Covers about ${Math.floor(S.bal/6000)} days · not delivered = never charged</div></div>
+<div class="tS">Add money</div>
+<div class="opts g2" role="radiogroup">${am.map(a=>`<button class="opt col" role="radio" aria-checked="${S.amt===a}" data-amt="${a}">${bonus(a)?`<span class="rib">+${rs(bonus(a))} bonus</span>`:''}<span class="tM num">${rs(a)}</span><span class="bS">${bonus(a)?`Wallet gets ${rs(a+bonus(a))}`:'No bonus'}</span></button>`).join('')}</div>
+${b?`<div class="pill"><span class="mi" style="font-size:18px">redeem</span>₹100 bonus on ₹2,000 applies: once per customer</div>`:`<div class="bS">Add ₹2,000 or more to get a ₹100 bonus.</div>`}
+<button class="btn" data-do="pay">Pay ${rs(S.amt)}</button>
+<div class="bS" style="text-align:center;margin-top:-4px">UPI or card via Razorpay</div>
+<div class="tS">Statement</div>
+<div class="cd" style="padding:4px 14px">${S.txns.map((t,i)=>{const ic={delivery:['local_shipping','#E8F5E9','#2E7D32'],bonus:['card_giftcard','#FFF4CC','#B26A00'],recharge:['account_balance_wallet','#E3F0FF','#1565C0']}[t.k];return `<div class="row" style="padding:10px 0;${i?'border-top:1px solid #eef1f6':''}"><span class="th" style="width:40px;height:40px;background:${ic[1]}"><span class="mi" style="color:${ic[2]}">${ic[0]}</span></span><div class="sp"><div class="tS">${t.t}</div><div class="bS" style="${t.k==='delivery'?'color:#2E7D32;font-weight:600':''}">${t.x}</div></div><div style="text-align:right"><div class="tS num" style="color:${t.v>0?'#2E7D32':'inherit'}">${t.v>0?'+':'−'}${rs(Math.abs(t.v))}</div><div class="bS num">Bal ${rs(t.b)}</div></div></div>`}).join('')}</div>
+</div>${nav('wallet')}</div>`};
+
+C.cal=()=>{const st={1:'D',2:'D',3:'S',4:'D',5:'N',6:'D',7:'D',12:'P',13:'P'};const col={D:['#E8F5E9','#1B5E20'],S:['#EEEEEE','#616161'],P:['#E0F2F1','#006064'],N:['#FDECEA','#B71C1C']};
+const info={D:['Delivered','#2E7D32','2 × Cow Milk · ₹60','Delivered at 5:52 AM IST'],S:['Skipped','#616161','You skipped this day','Not charged'],P:['Paused','#00838F','Vacation pause','Streak frozen'],N:['Not delivered','#C62828','Reason: Gate locked','You were not charged.']};
+let cells='';for(let i=0;i<1;i++)cells+='<span></span>';
+for(let d=1;d<=31;d++){const k=st[d];const c=k?col[k]:null;cells+=`<button data-day="${d}" style="height:40px;border-radius:12px;font-weight:600;${c?`background:${c[0]};color:${c[1]}`:d>7?'box-shadow:inset 0 0 0 1.5px #c9dbf5;color:#1565C0':''};${S.day===d?'outline:2px solid #101828;outline-offset:1px':''}">${d}</button>`}
+const k=st[S.day],f=k?info[k]:['Upcoming','#1565C0','2 × Cow Milk · ₹60','Change until 8:00 PM the night before'];
+return `<div class="scr">${sb('6:47 PM')}${ab('Deliveries')}
+<div class="body">
+<div class="cd"><div class="row" style="margin-bottom:10px"><span class="mi">chevron_left</span><span class="tM sp" style="text-align:center">December 2026</span><span class="mi">chevron_right</span></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">${'MTWTFSS'.split('').map(x=>`<b class="lM" style="color:#5b6575">${x}</b>`).join('')}${cells}</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px" class="bS">${[['#2E7D32','Delivered'],['#9E9E9E','Skipped'],['#00838F','Paused'],['#C62828','Not delivered']].map(([c,l])=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:4px"></i>${l}</span>`).join('')}</div></div>
+<div class="cd" style="border-left:4px solid ${f[1]}"><div class="row"><span class="tM sp">${S.day} December</span><span class="chip" style="color:${f[1]};background:${f[1]}14">${f[0]}</span></div><div class="bM" style="margin-top:6px">${f[2]}</div><div class="bS">${f[3]}</div></div>
+</div>${nav('cal')}</div>`};
+
+C.badges=()=>`<div class="scr">${sb('6:48 PM')}${ab('Badges & rewards','home')}
+<div class="body">
+<div class="cd" style="display:grid;justify-items:center;background:linear-gradient(180deg,#FFF8E1,#fff);padding:20px">
+<svg viewBox="0 0 120 120" width="140" height="140" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#FFF0BF" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#FFC21A" stroke-width="12" stroke-linecap="round" stroke-dasharray="${S.streak/30*314.2} 314.2" transform="rotate(-90 60 60)"/><text x="60" y="60" text-anchor="middle" font-size="30" font-weight="600" fill="#101828" font-family="Poppins">${S.streak}</text><text x="60" y="80" text-anchor="middle" font-size="11" fill="#5b6575" font-family="Poppins">day streak</text></svg>
+<div class="bS">Best: 21 days · next reward at 30</div></div>
+<div class="opts">${[[7,'Badge','emoji_events',true],[30,'Free curd on your next order','lock',false],[90,'₹100 wallet credit','lock',false]].map(([m,r,i,e])=>`<div class="opt" style="cursor:default"><span class="ic" style="${e?'background:#FFC21A;color:#3d2a00':'background:#EEF2F8;color:#9AA4B2'}"><span class="mi fill">${i}</span></span><span class="sp"><span class="tS" style="display:block">${m}-day streak</span><span class="bS">${r}${e?'':` · ${S.streak} / ${m}`}</span></span>${e?'<span class="chip" style="background:#E8F5E9;color:#1B5E20">Earned</span>':''}</div>`).join('')}</div>
+<div class="bS">A delivered day adds 1. Skips, pauses and days we miss keep your streak. Not being home, a locked gate or a low-balance skip resets it.</div>
+</div></div>`;
+
+const sheets={
+skip:()=>`<div class="grab"></div><div style="width:56px;height:56px;border-radius:18px;background:#FFF4CC;display:grid;place-items:center"><span class="mi" style="font-size:30px;color:#B26A00">event_available</span></div>
+<div class="tL">${S.late?'Skip saved for Wed, 9 Dec':'Skip saved for Tue, 8 Dec'}</div>
+<div class="bM">${S.late?"It's past 8:00 PM, so tomorrow's order is already locked and sent to the dairy.":"Tomorrow's delivery is removed and you won't be charged."}</div>
+<div class="cd" style="background:#F6F8FC;padding:12px 14px;display:grid;gap:8px">
+<div class="row bS"><span class="mi" style="font-size:18px;color:${S.late?'#1565C0':'#757575'}">${S.late?'local_shipping':'skip_next'}</span><span class="sp">Tue, 8 Dec</span><b style="color:${S.late?'#101828':'#757575'}">${S.late?'Delivers as planned':'Skipped'}</b></div>
+<div class="row bS"><span class="mi" style="font-size:18px;color:${S.late?'#757575':'#1565C0'}">${S.late?'skip_next':'local_shipping'}</span><span class="sp">Wed, 9 Dec</span><b style="color:${S.late?'#757575':'#101828'}">${S.late?'Skipped':'Delivers as planned'}</b></div></div>
+<button class="btn" data-do="close">Got it</button>`,
+addon:()=>`<div class="grab"></div><div class="tL">Add to tomorrow</div><div class="bS" style="margin-top:-8px">One time only · paid on delivery</div>
+${S.late?`<div class="cd row" style="background:#FFF4CC;border-color:#FFE08A"><span class="mi">lock</span><div class="bM">Closed after 8:00 PM. Tomorrow's order is already sent to the dairy.</div></div>`:
+`<div class="opts">${P.slice(1,5).map(p=>`<div class="opt" style="cursor:default"><span class="th">${art(p.a)}</span><span class="sp"><span class="tS" style="display:block">${p.n}</span><span class="bS">${p.u} · ${rs(p.p)}</span></span><button class="chip" style="background:#1565C0;color:#fff;padding:8px 14px" data-add="${p.id}">Add</button></div>`).join('')}</div>`}
+<button class="btn o" data-do="close">Done</button>`,
+confirmSub:()=>{const p=pr(S.sub.pid);return `<div class="grab"></div><div class="tL">Confirm plan</div>
+<div class="cd row"><div class="th">${art(p.a)}</div><div class="sp"><div class="tS">${S.sub.q} × ${p.n} (${p.u})</div><div class="bS">${{daily:'Daily',alt:'Alternate days',days:'Mon, Wed, Fri'}[S.sub.f]} · starts ${S.sub.start}</div></div></div>
+<div class="bM">${rs(p.p*S.sub.q)} per delivery, paid from your wallet only when delivered.</div>
+<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="btn o" data-do="close">Back</button><button class="btn" data-do="subDone">Subscribe</button></div>`},
+pay:()=>{const b=S.amt>=200000?10000:0;return `<div class="grab"></div><div class="tL">Confirm recharge</div>
+<div class="cd" style="display:grid;gap:8px"><div class="row bM"><span class="sp">You pay</span><b class="num">${rs(S.amt)}</b></div>${b?`<div class="row bM" style="color:#2E7D32"><span class="sp">Recharge bonus</span><b class="num">+${rs(b)}</b></div>`:''}<div class="row" style="border-top:1px dashed #d6e0ee;padding-top:8px"><span class="tS sp">Wallet credit</span><b class="tM num">${rs(S.amt+b)}</b></div></div>
+<div class="bS">Razorpay test mode · use card 4111 1111 1111 1111 or UPI success@razorpay</div>
+<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="btn o" data-do="close">Cancel</button><button class="btn" data-do="paid">Pay with Razorpay</button></div>`}
+};
+
+const R={};
+const rItems=it=>it.map(([id,q])=>`${q} × ${pr(id).n}`).join(' · ');
+const waiting=()=>S.stops.filter(s=>s.st!=='open'&&!s.sy).length;
+const syncChip=()=>{const w=waiting();return `<button data-rgo="sync" class="chip" style="height:34px;padding:0 12px;${w?'background:#3a2a07;color:#FFC21A':'background:#14301f;color:#86efac'}"><span class="mi" style="font-size:16px">${w?'cloud_upload':'cloud_done'}</span>${w?w+' waiting':'Synced'}</button>`};
+R.shift=()=>{const tot={};S.stops.filter(s=>s.st==='open').forEach(s=>s.it.forEach(([id,q])=>tot[id]=(tot[id]||0)+q));
+return `<div class="scr dk">${sb('4:52 AM',1)}<div class="ab"><h2 class="tL">Today's shift</h2>${syncChip()}</div>
+<div class="body">
+<div style="background:linear-gradient(135deg,#1e3a6b,#132845);border-radius:24px;padding:18px"><div class="bS" style="color:#bcd2f5">Tuesday, 8 December · Route A</div>
+<div class="row" style="margin-top:8px;align-items:flex-end"><div class="sp"><div style="font-size:36px;line-height:44px;font-weight:600">${S.stops.length}</div><div class="bS" style="color:#bcd2f5">stops today</div></div><div style="text-align:right"><div class="num" style="font-size:24px;line-height:32px;font-weight:600;color:#FFC21A">2h 08m</div><div class="bS" style="color:#bcd2f5">until 7:00 AM lockout</div></div></div></div>
+<div class="tM">Pick up from the hub</div>
+<div class="cd" style="padding:4px 16px">${Object.entries(tot).map(([id,q],i)=>`<div class="row" style="padding:10px 0;${i?'border-top:1px solid #262f3d':''}"><div class="th">${art(pr(id).a)}</div><span class="tS sp">${pr(id).n} ${pr(id).u}</span><b class="num" style="font-size:24px">${q}</b></div>`).join('')}</div>
+<div class="row bS"><span class="mi" style="font-size:18px">cloud_done</span>Route saved on this phone · works offline</div>
+</div><div style="padding:12px 16px 20px"><button class="btn" style="height:64px;font-size:18px" data-rgo="route"><span class="mi">route</span>Start deliveries</button></div></div>`};
+R.route=()=>{const done=S.stops.filter(s=>s.st!=='open').length;const next=S.stops.findIndex(s=>s.st==='open');
+return `<div class="scr dk">${sb('5:31 AM',1)}<div class="ab"><button class="ib" data-rgo="shift" aria-label="Back"><span class="mi">arrow_back</span></button><h2 class="tL">Route · ${done}/${S.stops.length}</h2>${syncChip()}</div>
+<div class="body" style="gap:10px">
+<div style="height:8px;border-radius:9px;background:#222A36;overflow:hidden;flex:none"><i style="display:block;height:100%;width:${done/S.stops.length*100}%;background:#22C55E"></i></div>
+${S.online?'':`<div class="row" style="background:#2b2410;color:#FFD772;border-radius:12px;padding:8px 12px;gap:8px" ><span class="mi" style="font-size:18px">wifi_off</span><span class="bS" style="color:inherit">Offline. Taps are saved and sync later.</span></div>`}
+${S.stops.map((s,i)=>{if(s.st!=='open')return `<div class="cd row" style="padding:10px 12px;opacity:.6"><span class="th" style="width:36px;height:36px;border-radius:11px;background:${s.st==='delivered'?'#14532d':'#4a1717'}"><span class="mi" style="font-size:20px;color:${s.st==='delivered'?'#86efac':'#fca5a5'}">${s.st==='delivered'?'check':'close'}</span></span><span class="tS sp">${s.n}</span><span class="bS">${s.st==='delivered'?'Delivered':s.rs}</span></div>`;
+if(i===next)return `<div class="cd" style="box-shadow:inset 0 0 0 2px #1565C0;border-color:#1565C0"><div class="row"><span class="th" style="width:36px;height:36px;border-radius:11px;background:#1565C0;font-weight:600">${i+1}</span><div class="sp"><div class="tM">${s.n}</div><div class="bS">${s.ad}</div></div></div>
+<div class="bM" style="margin:10px 0">${rItems(s.it)}</div>${s.ins?`<div class="row bS" style="background:#1f2a3a;border-radius:10px;padding:8px 10px;gap:8px;color:#cfe0ff"><span class="mi" style="font-size:18px">sticky_note_2</span>${s.ins}</div>`:''}
+<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:12px"><button class="btn" style="background:#222A36;box-shadow:inset 0 0 0 1.5px #333d4d" data-do="toast" data-msg="Opening Google Maps…"><span class="mi">navigation</span>Navigate</button><button class="btn" data-stop="${i}">Mark stop</button></div></div>`;
+return `<button class="cd row" style="padding:10px 12px" data-stop="${i}"><span class="th" style="width:36px;height:36px;border-radius:11px;font-weight:600">${i+1}</span><div class="sp"><div class="tS">${s.n}</div><div class="bS">${s.ad}</div></div><span class="mi" style="color:#9AA4B2">chevron_right</span></button>`}).join('')}
+</div></div>`};
+R.sync=()=>{const w=waiting();return `<div class="scr dk">${sb('7:20 AM',1)}<div class="ab"><button class="ib" data-rgo="route" aria-label="Back"><span class="mi">arrow_back</span></button><h2 class="tL">Sync queue</h2></div>
+<div class="body">
+<div class="cd row" style="${w?'background:#2b2410;border-color:#5c4514':'background:#132a1c;border-color:#1f5131'}"><span class="mi" style="font-size:30px;color:${w?'#FFC21A':'#86efac'}">${w?'cloud_upload':'cloud_done'}</span><div class="sp"><div class="tS">${w?w+' waiting to sync':'Everything synced'}</div><div class="bS">${w?'Saved on this phone. Sends when you are online.':'Server confirmed every tap'}</div></div></div>
+<div class="cd" style="padding:4px 16px">${S.stops.filter(s=>s.st!=='open').map((s,i)=>`<div class="row" style="padding:10px 0;${i?'border-top:1px solid #262f3d':''}"><span class="mi" style="color:${s.sy?'#86efac':'#FFC21A'}">${s.sy?'check_circle':'schedule'}</span><div class="sp"><div class="tS">${s.n} · ${s.st==='delivered'?'Delivered':'Not delivered'}</div><div class="bS">${s.sy?'Synced':'On phone'} · GPS ✓</div></div></div>`).join('')}</div>
+<div class="bS">Each tap has its own ID, so syncing twice never charges a customer twice.</div>
+</div><div style="padding:12px 16px 20px"><button class="btn" style="height:64px;font-size:18px;background:#222A36;box-shadow:inset 0 0 0 1.5px #333d4d" data-do="syncNow"><span class="mi">sync</span>Sync now</button></div></div>`};
+const rSheet=()=>{const s=S.stops[S.stopSel];const rs2=[['gate','lock','Gate locked'],['away','person_off','Customer unavailable'],['addr','wrong_location','Address not found']];
+return `<div class="grab"></div><div class="row"><span class="th" style="width:40px;height:40px;border-radius:12px;background:#1565C0;font-weight:600">${S.stopSel+1}</span><div class="sp"><div class="tM">${s.n}</div><div class="bS">${rItems(s.it)}</div></div></div>
+<button class="btn" style="height:64px;font-size:18px;background:#22C55E;color:#062b14" data-mark="delivered"><span class="mi fill">check_circle</span>Delivered</button>
+<div class="row bS" style="gap:8px"><span class="mi" style="font-size:18px;color:#86efac">my_location</span>GPS fix 5:33 AM ✓<span class="sp"></span><button class="chip" style="background:#222A36;color:#F2F5F9;padding:6px 12px"><span class="mi" style="font-size:16px">photo_camera</span>Add photo</button></div>
+<div class="tS" style="margin-top:4px">Or, why not delivered?</div>
+<div class="opts" role="radiogroup">${rs2.map(([k,i,t])=>`<button class="opt" role="radio" aria-checked="${S.reason===k}" data-reason="${k}"><span class="ic"><span class="mi">${i}</span></span><span class="tS sp">${t}</span><span class="rd"></span></button>`).join('')}</div>
+<button class="btn" style="height:56px;background:#3a1717;color:#fecaca;box-shadow:inset 0 0 0 1.5px #F87171" data-mark="not">Confirm not delivered</button>`};
+
+const A={};
+const rail=cur=>`<nav class="rail"><div class="lo"><svg><use href="#drop"/></svg>Dairy Admin</div>${[['dash','dashboard','Dashboard'],['prod','inventory_2','Products'],['cust','group','Customers'],['demand','local_shipping',"Tomorrow's demand"],['riders','two_wheeler','Riders & routes'],['offers','local_offer','Offers'],['review','rule','Needs review'],['set','settings','Settings']].map(([k,i,l])=>`<button data-ago="${k}" ${cur===k?'aria-current="page"':''}><span class="mi">${i}</span>${l}${k==='review'?'<span class="ct">1</span>':''}</button>`).join('')}</nav>`;
+const demandRows=[['cow',36],['buf',12],['curd',8],['pan',3],['ghee',2]];
+A.dash=()=>{const d=S.stops.filter(s=>s.st==='delivered').length,n=S.stops.filter(s=>s.st==='not').length,o=S.stops.length-d-n;const tot=S.stops.length+11,del=d+9,pct=Math.round(del/tot*100);
+return `<div class="am"><div class="row"><h2 class="hS sp" style="margin:0">Today · Tue, 8 Dec</h2><span class="chip" style="background:#E8F5E9;color:#1B5E20"><span class="mi" style="font-size:14px">fiber_manual_record</span>Live</span></div>
+<div class="kp"><div class="k" style="background:#1565C0;color:#fff;border-color:#1565C0"><div class="bS" style="color:#cfe0ff">Delivered before 7:00 AM</div><div class="v">${pct}%</div><div class="bS" style="color:#cfe0ff">${del} of ${tot} stops · lockout in 34 min</div></div>
+<div class="k"><div class="bS">Delivered</div><div class="v num" style="color:#2E7D32">${del}</div></div><div class="k"><div class="bS">Pending</div><div class="v num" style="color:#1565C0">${o+1}</div></div><div class="k"><div class="bS">Not delivered</div><div class="v num" style="color:#C62828">${n}</div></div><div class="k"><div class="bS">Needs review</div><div class="v num" style="color:#6A1B9A">1</div></div></div>
+<div class="tw"><div><div class="tM" style="margin-bottom:8px">By route</div><table class="t"><thead><tr><th>Route</th><th>Progress</th><th class="r">Done</th><th class="r">Pending</th><th class="r">Failed</th></tr></thead><tbody>
+<tr><td><div class="tS">Route A</div><div class="bS">Ravi · ${S.stops.length} stops</div></td><td><div class="sbar"><i style="width:${d/S.stops.length*100}%;background:#2E7D32"></i><i style="width:${n/S.stops.length*100}%;background:#C62828"></i><i style="width:${o/S.stops.length*100}%;background:#90b8ec"></i></div></td><td class="r">${d}</td><td class="r">${o}</td><td class="r">${n}</td></tr>
+<tr><td><div class="tS">Route B</div><div class="bS">Imran · 11 stops</div></td><td><div class="sbar"><i style="width:82%;background:#2E7D32"></i><i style="width:9%;background:#6A1B9A"></i><i style="width:9%;background:#90b8ec"></i></div></td><td class="r">9</td><td class="r">1</td><td class="r">0</td></tr></tbody></table>
+<div class="bS" style="margin-top:8px">Mark stops in the Rider app and this updates.</div></div>
+<div>${demandCard(true)}</div></div></div>`};
+const demandCard=small=>`<div class="row" style="margin-bottom:8px"><span class="tM sp">Tomorrow's demand</span>${S.late?'<span class="chip" style="background:#FFF4CC;color:#6b4800"><span class="mi" style="font-size:14px">lock</span>Locked 8:00 PM</span>':'<span class="chip" style="background:#E3F0FF;color:#0D47A1">Open · locks 8:00 PM</span>'}</div>
+<table class="t"><thead><tr><th>Product</th><th class="r">Units</th></tr></thead><tbody>${demandRows.map(([id,q])=>`<tr><td><div class="row" style="gap:10px"><span class="th" style="width:32px;height:32px;border-radius:10px">${art(pr(id).a,18,22)}</span>${pr(id).n} ${pr(id).u}</div></td><td class="r tS">${id==='cow'&&S.tomSt==='skipped'?q-2:q}</td></tr>`).join('')}</tbody></table>
+<div class="row" style="margin-top:10px"><span class="bS sp">${S.late?'Locked: this is the packing sheet':'Updates live until the cutoff'}</span><button class="btn o" style="height:40px;width:auto;padding:0 14px;font-size:14px"><span class="mi" style="font-size:18px">download</span>Export CSV</button></div>`;
+A.demand=()=>`<div class="am"><h2 class="hS" style="margin:0">Tomorrow · Tue, 8 Dec</h2><div style="max-width:560px">${demandCard()}</div><div class="bS">Skip tomorrow in the Customer app and Cow Milk drops by 2 here.</div></div>`;
+A.offers=()=>{const O=[['₹100 bonus on ₹2,000','Recharge bonus · once per customer','1 Dec – 31 Dec','9× · 9 customers','₹900'],['First 7 days at ₹1','Intro price · new customers only','1 Dec – 31 Jan','5× · 5 customers','₹3,960'],['Diwali double bonus','Recharge bonus','28 Oct – 3 Nov','0×','₹0']];
+return `<div class="am"><div class="row"><h2 class="hS sp" style="margin:0">Offers</h2><button class="btn" style="width:auto;padding:0 18px;height:44px;font-size:14px"><span class="mi">add</span>New offer</button></div>
+<div class="kp" style="grid-template-columns:repeat(3,1fr)"><div class="k"><div class="bS">Live offers</div><div class="v">${S.offers.filter(Boolean).length}</div></div><div class="k"><div class="bS">Customers who used one</div><div class="v num">14</div></div><div class="k" style="background:#FFF8E1;border-color:#FFE08A"><div class="bS" style="color:#6b4800">Total discount given</div><div class="v num">₹4,860</div></div></div>
+<table class="t"><thead><tr><th>Offer</th><th>Dates</th><th>Status</th><th class="r">Used</th><th class="r">Discount given</th><th>On</th></tr></thead><tbody>${O.map((o,i)=>`<tr><td><div class="tS">${o[0]}</div><div class="bS">${o[1]}</div></td><td class="bS">${o[2]}</td><td>${S.offers[i]?'<span class="chip" style="background:#E8F5E9;color:#1B5E20">Live</span>':'<span class="chip" style="background:#EEEEEE;color:#616161">Off</span>'}</td><td class="r">${o[3]}</td><td class="r tS">${o[4]}</td><td><button class="sw ${S.offers[i]?'on':''}" data-off="${i}" aria-label="Switch offer"></button></td></tr>`).join('')}</tbody></table></div>`};
+A.other=()=>`<div class="am"><h2 class="hS" style="margin:0">Same style applies</h2><div class="bM" style="color:#5b6575;max-width:60ch">Products, Customers, Riders & routes, Needs review and Settings keep their current tables and dialogs, restyled with the same table, chip, switch and button styles shown on Dashboard, Demand and Offers.</div></div>`;
+
+const notes={
+login:['Login · OTP',['Hero illustration in brand blue; title 24/32 (headlineSmall).','Phone field 56 px with a fixed +91 prefix; OTP as 6 boxes 52 px, auto-advance and paste.','Demo OTP shown as a butter pill, not as small grey text.']],
+home:['Home',['Answers "what comes tomorrow, can I still change it?" first, with a live countdown to the cutoff.','Wallet and streak as two cards overlapping the blue header; balance turns red when low.','Four quick-action cards (2×2, 96 px tall) replace the single text button.']],
+subscribe:['New plan',['Products as a horizontal row of option cards.','Frequency as three option cards with icon, title, one-line help and a radio.','Round weekday toggles; price fixed in a bottom bar.']],
+plans:['My plans',['Plans as tappable cards with the product drawing.','Cutoff reminder as a pill under the list.']],
+manage:['Manage plan',['Every action is an option card with its own colour: skip, skip another day, pause, quantity, cancel.','Each card says what happens, so the user never guesses.']],
+wallet:['Wallet',['Gradient balance card says how many days it covers.','Recharge amounts as a 2×2 grid of option cards; the bonus is a ribbon on the eligible amount.','Statement rows: coloured icon, title, green saving line, amount and running balance.']],
+cal:['Calendar',['Whole-cell colour per status; future days outlined; legend under the grid.','Tap a day: the detail card shows status, items, reason and "not charged".']],
+badges:['Badges',['Progress ring for the streak; milestones as option-card rows with Earned chips.']],
+shift:['Shift start',['Night palette, 36 px stop count, lockout countdown in butter.','Pickup counts at 24 px so they read while loading crates.','Primary button 64 px at the bottom.']],
+route:['Route',['Only the next stop is expanded; finished stops shrink and fade.','Progress bar, offline banner and the sync chip always in view.','Tap any stop to mark it.']],
+sync:['Sync queue',['One summary card plus a line per tap with the server result.']],
+dash:['Dashboard',['One lead number: delivered before the 7 AM lockout.','Stacked status bar per route; tomorrow\'s demand beside it.']],
+demand:['Tomorrow\'s demand',['Product drawings in the table; Open or Locked chip; CSV export.']],
+offers:['Offers',['Three summary cards, then the table with a real switch per offer.']]};
+const lists={customer:[['login','Login'],['home','Home'],['subscribe','New plan'],['plans','Plans'],['manage','Manage plan'],['wallet','Wallet'],['cal','Calendar'],['badges','Badges']],rider:[['shift','Shift'],['route','Route'],['sync','Sync queue']],admin:[['dash','Dashboard'],['demand','Demand'],['offers','Offers']]};
+
+function render(){
+ for(const k of ['customer','rider','admin'])el('ap-'+k).setAttribute('aria-pressed',S.app===k);
+ const cur=S.app==='customer'?S.c:S.app==='rider'?S.r:S.a;
+ const st=el('stage');st.classList.toggle('wide',S.app==='admin');
+ let h;
+ if(S.app==='admin'){h=`<div style="overflow-x:auto"><div class="web"><div class="wb"><i></i><i></i><i></i><span>milk-dairy-admin.web.app/${S.a}</span></div><div class="adm">${rail(S.a)}${(A[S.a]||A.other)()}</div></div></div>`;}
+ else{h=(S.app==='customer'?C[S.c]:R[S.r])();
+  if(S.sheet||S.stopSel!==null){const inner=S.stopSel!==null?rSheet():sheets[S.sheet]();h=h.replace(/<\/div>$/,`<div class="scrim" data-do="close"><div class="sheet" data-stop-click>${inner}</div></div></div>`);}
+  if(S.toast)h=h.replace(/<\/div>$/,`<div class="toast" role="status">${S.toast}</div></div>`);}
+ el('dev').innerHTML=h;
+ const n=notes[cur]||['Screen',[]];
+ el('side').className='side';
+ el('side').innerHTML=`<h2>${n[0]}</h2><p class="sub">${S.app==='customer'?'Customer app · Android':S.app==='rider'?'Rider app · Android, dark':'Admin panel · Flutter Web'}</p>
+ <div class="list">${lists[S.app].map(([k,l])=>`<button data-jump="${k}" aria-current="${k===cur}">${l}</button>`).join('')}</div>
+ <div class="note"><h3>What changed</h3><ul>${n[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="note"><h3>Try it</h3><div class="ctl">
+ <button data-do="late" aria-pressed="${S.late}"><span class="mi">schedule</span>${S.late?'It is 8:05 PM (after cutoff)':'It is 6:42 PM (before cutoff)'}</button>
+ <button data-do="net" aria-pressed="${S.online}"><span class="mi">${S.online?'wifi':'wifi_off'}</span>Rider ${S.online?'online':'offline'}</button>
+ <button data-do="reset"><span class="mi">restart_alt</span>Reset demo</button></div></div>
+ <div class="note"><h3>Type scale (Material 3, Poppins)</h3><table class="ts"><tbody>
+ <tr><td>headlineSmall: screen hero</td><td>24 / 32 · 600</td></tr><tr><td>titleLarge: app bar, amounts</td><td>22 / 28 · 600</td></tr><tr><td>titleMedium: card titles</td><td>16 / 24 · 600</td></tr><tr><td>titleSmall / labelLarge: rows, buttons</td><td>14 / 20 · 600</td></tr><tr><td>bodyMedium: text</td><td>14 / 20 · 400</td></tr><tr><td>bodySmall: help, captions</td><td>12 / 16 · 400</td></tr><tr><td>labelMedium: chips, nav</td><td>12 / 16 · 600</td></tr><tr><td>Rider app</td><td>same scale × 1.1</td></tr></tbody></table></div>`;
+}
+let tt;
+function toast(m){S.toast=m;render();clearTimeout(tt);tt=setTimeout(()=>{S.toast='';render()},1800)}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-do]');if(!t)return;
+ const d=t.dataset;
+ if(t.closest('[data-stop-click]')&&d.do==='close'&&t.classList.contains('scrim'))return;
+ if(d.do==='close'&&t.classList.contains('scrim')&&e.target!==t)return;
+ if(d.app){S.app=d.app;S.sheet=null;S.stopSel=null}
+ else if(d.jump){if(S.app==='customer'){S.c=d.jump;if(d.jump==='login')S.login=1}else if(S.app==='rider')S.r=d.jump;else S.a=d.jump;S.sheet=null;S.stopSel=null}
+ else if(d.go){S.c=d.go;S.sheet=null}
+ else if(d.rgo){S.r=d.rgo}
+ else if(d.ago){S.a=d.ago}
+ else if(d.pid){S.sub.pid=d.pid}
+ else if(d.q){S.sub.q=Math.max(1,Math.min(9,S.sub.q+ +d.q))}
+ else if(d.f){S.sub.f=d.f}
+ else if(d.wd){const w=+d.wd,a=S.sub.d;S.sub.d=a.includes(w)?a.filter(x=>x!==w):[...a,w]}
+ else if(d.amt){S.amt=+d.amt}
+ else if(d.day){S.day=+d.day}
+ else if(d.add){const x=S.tom.find(i=>i.id===d.add&&i.s==='addon');x?x.q++:S.tom.push({id:d.add,q:1,s:'addon'});S.sheet=null;return toast(pr(d.add).n+' added for tomorrow')}
+ else if(d.stop!==undefined){S.stopSel=+d.stop}
+ else if(d.reason){S.reason=d.reason}
+ else if(d.mark){const s=S.stops[S.stopSel];s.st=d.mark;s.rs={gate:'Gate locked',away:'Customer unavailable',addr:'Address not found'}[S.reason];s.sy=S.online?1:0;S.stopSel=null;return toast(d.mark==='delivered'?'Marked delivered, saved on phone':'Marked not delivered, saved on phone')}
+ else if(d.off!==undefined){S.offers[+d.off]=!S.offers[+d.off]}
+ else if(d.do){switch(d.do){
+  case 'otp':S.login=2;break;case 'back1':S.login=1;break;case 'verify':S.c='home';break;
+  case 'skip':S.sheet='skip';if(!S.late)S.tomSt='skipped';break;
+  case 'addon':S.sheet='addon';break;case 'confirmSub':S.sheet='confirmSub';break;case 'pay':S.sheet='pay';break;
+  case 'subDone':S.sheet=null;S.plans.push({pid:S.sub.pid,q:S.sub.q,f:{daily:'Daily',alt:'Alternate days',days:'Mon, Wed, Fri'}[S.sub.f],since:'8 Dec'});S.c='plans';return toast('Plan created');
+  case 'paid':{const b=S.amt>=200000?10000:0;S.bal+=S.amt;S.txns.unshift({k:'recharge',t:'Recharge',x:'UPI · Razorpay test',v:S.amt,b:S.bal});if(b){S.bal+=b;S.txns.unshift({k:'bonus',t:'Recharge bonus',x:'₹100 on ₹2,000',v:b,b:S.bal})}S.sheet=null;return toast('Recharge successful: '+rs(S.amt+b)+' added')}
+  case 'close':S.sheet=null;S.stopSel=null;break;
+  case 'toast':return toast(d.msg);
+  case 'late':S.late=!S.late;break;
+  case 'net':S.online=!S.online;if(S.online)S.stops.forEach(s=>{if(s.st!=='open')s.sy=1});break;
+  case 'syncNow':if(!S.online)return toast('Still offline. Taps stay safe on the phone.');S.stops.forEach(s=>{if(s.st!=='open')s.sy=1});break;
+  case 'reset':S=fresh();break;}}
+ render();
+});
+for(const b of document.querySelectorAll('[data-app]'))b.dataset.app=b.dataset.app;
+render();
+}
+</script>
+</body>
+</html>

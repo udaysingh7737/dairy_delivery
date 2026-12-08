@@ -1,0 +1,24 @@
+{
+  "name": "dairy-backend-tooling",
+  "private": true,
+  "description": "Tests and seed script for supabase/. The runtime code lives in supabase/functions (Deno).",
+  "scripts": {
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "test:unit": "jest test/domain",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx scripts/seed.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "@electric-sql/pglite-socket": "^0.0.20",
+    "@supabase/supabase-js": "^2.58.0",
+    "@swc/core": "^1.13.0",
+    "@swc/jest": "^0.2.39",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.7",
+    "jest": "^30.5.2",
+    "postgres": "^3.4.7",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
+  }
+}

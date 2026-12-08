@@ -1,0 +1,19 @@
+# Supabase CLI config (used by `supabase functions deploy` / `db push`).
+# Project: svcpqhrlslqkvbjgaltv (link it once with `npx supabase link`).
+project_id = "svcpqhrlslqkvbjgaltv"
+
+[functions.api]
+# Our own code checks the JWT with Supabase Auth (needed so registerCustomer can accept a not-yet-roled user).
+verify_jwt = false
+
+[functions.razorpay-webhook]
+# Razorpay sends no JWT; the X-Razorpay-Signature header is the authentication.
+verify_jwt = false
+
+[functions.phone-login]
+# Public: the demo OTP is the check (see _shared/services/phoneLogin.ts).
+verify_jwt = false
+
+[functions.tick]
+# Called by pg_cron; authenticated with the x-tick-secret header.
+verify_jwt = false

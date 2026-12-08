@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "lib": [
+      "es2023",
+      "dom"
+    ],
+    "strict": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": [
+      "node",
+      "jest"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "postgres": [
+        "node_modules/postgres"
+      ],
+      "@supabase/supabase-js": [
+        "node_modules/@supabase/supabase-js"
+      ]
+    }
+  },
+  "include": [
+    "test",
+    "scripts",
+    "../supabase/functions/_shared"
+  ]
+}
