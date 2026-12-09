@@ -250,7 +250,6 @@ business rules (they are all in `CLAUDE.md`).
 
 ## Business questions: draft answers
 
-> Drafts only — reword these in your own voice before submitting. Each is ≤150 words.
 
 Note on payments: Razorpay and Paytm checkout are both implemented (order creation, signature verification,
 the webhook), but we don't have a live merchant account for either yet. Rather than leave the recharge flow
@@ -258,25 +257,32 @@ unusable, picking a gateway today bypasses the real checkout and credits the wal
 same idempotent server path a real payment would use — see "Recharge (demo bypass)" above.
 
 **1. A customer taps "skip tomorrow" at 8:05 PM, five minutes after the 8:00 PM cutoff. What should the app do, and why?**
+
 Nothing changes for tomorrow. By 20:00 `firstEditableDate()` already moved to the day after tomorrow, so the skip applies there instead — the app shows "It's past 8:00 PM — tomorrow's order is locked. Your skip applies from Wed, 9 Dec." `changeSubscription` also snaps that date forward to the customer's next real delivery day (e.g. an alternate-day plan skipping onto an off day), so the stored skip always lines up with an actual scheduled order. Tomorrow's order was already materialized and is about to be treated as real demand for procurement; a change landing five minutes after cutoff would make the quantity the dairy packs tonight wrong by the time anyone reads it. This is enforced using server time, not the client's clock, so a customer can't get around it by setting their phone back to 19:59. The same cutoff value also governs add-ons, so both close at the same moment for the same reason.
 
 **2. A rider marks a stop Not delivered. What should happen to the customer's wallet, the unsold milk, and the customer's notifications?**
+
 The wallet is untouched — `not_delivered` never runs the charge transaction ("not delivered = never charged"), so there's nothing to refund because nothing was taken. Unsold milk: the rider already picked it up from the hub before attempting the stop, so the app can't un-pick it — a real gap, noted as an assumption; we track what should be delivered, not the physical return of unsold stock after a failed stop. Notifications: push was cut (needs the paid FCM/Blaze tier), so the customer sees it live instead — the order's home card and calendar switch to "Not delivered" with the reason as soon as the rider's event syncs. The streak either freezes (`address_not_found`, nobody's clear fault) or resets (`customer_unavailable`, `gate_locked`, the customer's own fault) — a deliberate distinction.
 
 **3. A rider marks a stop Delivered while offline at 6:55 AM, and the phone syncs at 7:20 AM, after the 7:00 AM lockout. How does the system decide whether to accept it, without trusting the phone's clock blindly?**
+
 We never trust the wall clock. At shift start `getSyncAnchor` returns `{serverTimeMs, riderId, date}` signed with a server HMAC, alongside the phone's `elapsedRealtime`/`bootCount` — elapsed time counts up from boot and can't be changed by the user. At the 6:55 tap we read `elapsedRealtime` again; the server estimates `est = anchor.serverTimeMs + (nowElapsed − anchorElapsed)`. Sync arrives at 7:20, after lockout, but the event is still accepted because: `bootCount` still matches the anchor's (no reboot since shift start), `est` (6:55) is before the 7:00 lockout, the GPS fix's own timestamp is within 120s of `est`, and the sync happened within 6 hours of the anchor. If any of those fail — a reboot, a stale GPS fix, or too much time since the anchor — it goes to `needs_review` with no charge, and an admin decides by hand.
 
 **4. Beyond adding up subscriptions, how would you estimate tomorrow's demand more accurately? Think about new sign-ups, vacations and festivals.**
+
 Demand is already fairly accurate by design: subscriptions, pauses, skips and add-ons all close at the same 20:00 cutoff, so by the time `demand/{tomorrow}` is written there's no further uncertainty from late sign-ups or last-minute changes — everything editable has already closed. The two real gaps are things no subscription record can predict. First, context the admin already has but the app doesn't use: a small per-product/day adjustment (e.g. "+10% — festival tomorrow") based on past history, which we didn't build but would be the next addition. Second, the morning itself: rider mis-picks or short deliveries are logistics error, not demand error, and the app doesn't try to model them. We'd rather keep the subscription-derived number honest and let the admin apply an explainable manual buffer than hide guesswork inside an automatic forecast.
 
 **5. Milk spoils within hours. Which feature in your app does most to reduce wastage?**
+
 The cutoff-and-lock mechanism. Tomorrow's exact quantity per product is known and frozen at 20:00 the night before — the dairy procures exactly what's ordered, not an estimate — and `skipped_low_balance` removes any order the wallet can't cover before that number is even written, so milk is never packed for someone who can't pay. Between those two, nothing is procured or delivered that isn't going to be paid for and wanted. Compared to any post-delivery recovery (discounts, buybacks), preventing the wrong quantity from ever leaving the hub is the only thing that actually stops spoiled milk.
 
 **6. Which single metric would you put at the top of the admin home screen, and why?**
+
 Delivered-before-7:00-AM % — the dashboard's lead card. Fresh milk between 5 and 7 AM is the entire promise of the business, so a drop there is the earliest and truest signal something is wrong — an understaffed route, a bad assignment, a sync failure — hours before it would show up in revenue or complaints. Wallet balances and recharge totals move slowly and lag by days; this metric moves the same morning and points straight at which route or rider needs attention.
 
 **7. Which offer or game mechanic in your app will do most to keep customers subscribed, and how do you stop abuse, e.g. many new accounts?**
 The streak (30 days → free curd, 90 days → ₹100 wallet credit) does more than a one-time bonus, because it rewards sustained daily delivery — the actual subscribed behavior — rather than a single recharge, and a bad day resets it, creating a real "don't break the chain" pull to stay subscribed rather than skip or cancel. Abuse: the comparable recharge bonus is capped per customer via a server-side `offer_redemptions` row keyed by `uid` (one redemption, period), and the new-customer intro price is additionally guarded by a normalized address and a device ID, not just a phone number — so opening three new phone numbers at the same flat, on the same phone, doesn't get three intro prices or three bonuses.
 
 **8. What did you cut, and what would you build next with one more week?**
+
 Cut: push notifications (needs the paid Blaze/FCM tier — the apps show the same information live instead), a live payment gateway (Razorpay/Paytm are both wired up but bypassed in demo mode for lack of a merchant account), iOS and customer web, admin charts/pagination/order-editing beyond wallet adjustments and review resolution, Razorpay-side refunds (manual wallet credit instead), referral codes/tiers/scratch cards, and automated widget/UI tests (unit, wallet-idempotency, RLS and sync-engine tests exist; screens were checked by hand). With one more week: point `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` at a real test account to turn the demo bypass off, and add a small real-time layer (a web-push service worker for the admin panel, a lightweight poll-based in-app alert for mobile) to close most of the notification gap without a paid plan.
