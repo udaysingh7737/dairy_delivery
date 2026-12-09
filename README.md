@@ -171,12 +171,18 @@ OTP for **every** phone number is **123456** (demo login, no SMS; see "Phone log
 | Spare signups | +91 90000 00003 … 06 | For registering new customers |
 | Admin | admin@dairy.test / `Admin@123` | Email and password |
 
-### Razorpay test mode
+### Recharge (demo bypass)
+
+Razorpay and Paytm checkout are both implemented end to end (order creation, checkout, signature
+verification, the Razorpay webhook) — but neither has a live merchant account yet, so there is nothing
+to actually charge a card or UPI ID against. Rather than block the recharge flow on that, picking either
+gateway in the app currently skips the real checkout and credits the wallet directly through the same
+server-side, idempotent path a real payment would use (`demoRecharge` → `creditRecharge`), including the
+recharge bonus offer. Switch back to live payments by setting real keys (`RAZORPAY_KEY_ID` /
+`RAZORPAY_KEY_SECRET`, or the Paytm equivalents) and `supabase secrets set DEMO_PAYMENTS=off`.
 
 - Card: `4111 1111 1111 1111`, any future expiry, any CVV; OTP `1234` (or choose "Success" on the bank page).
 - UPI: `success@razorpay` pays, `failure@razorpay` fails.
-- With the dummy key `rzp_test_dummy` the app skips Razorpay and shows a demo-mode message instead of a checkout;
-  wallet credit then needs real test keys in `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`.
 - Offer to try: recharge ₹2,000 or more once and get ₹100 bonus, credited as its own `bonus` transaction.
 
 ## Phone login (demo OTP, no SMS)
@@ -246,8 +252,13 @@ business rules (they are all in `CLAUDE.md`).
 
 > Drafts only — reword these in your own voice before submitting. Each is ≤150 words.
 
+Note on payments: Razorpay and Paytm checkout are both implemented (order creation, signature verification,
+the webhook), but we don't have a live merchant account for either yet. Rather than leave the recharge flow
+unusable, picking a gateway today bypasses the real checkout and credits the wallet directly through the
+same idempotent server path a real payment would use — see "Recharge (demo bypass)" above.
+
 **1. A customer taps "skip tomorrow" at 8:05 PM, five minutes after the 8:00 PM cutoff. What should the app do, and why?**
-Nothing changes for tomorrow. By 20:00 `firstEditableDate()` already moved to the day after tomorrow, so the skip applies there instead — the app shows "It's past 8:00 PM — tomorrow's order is locked. Your skip applies from Wed, 9 Dec." Tomorrow's order was already materialized and is about to be treated as real demand for procurement; a change landing five minutes after cutoff would make the quantity the dairy packs tonight wrong by the time anyone reads it. This is enforced inside the `changeSubscription` Edge Function using server time, not the client's clock, so a customer can't get around it by setting their phone back to 19:59. The same cutoff value (`settings/ops.cutoff`) also governs add-ons, so both close at the same moment for the same reason.
+Nothing changes for tomorrow. By 20:00 `firstEditableDate()` already moved to the day after tomorrow, so the skip applies there instead — the app shows "It's past 8:00 PM — tomorrow's order is locked. Your skip applies from Wed, 9 Dec." `changeSubscription` also snaps that date forward to the customer's next real delivery day (e.g. an alternate-day plan skipping onto an off day), so the stored skip always lines up with an actual scheduled order. Tomorrow's order was already materialized and is about to be treated as real demand for procurement; a change landing five minutes after cutoff would make the quantity the dairy packs tonight wrong by the time anyone reads it. This is enforced using server time, not the client's clock, so a customer can't get around it by setting their phone back to 19:59. The same cutoff value also governs add-ons, so both close at the same moment for the same reason.
 
 **2. A rider marks a stop Not delivered. What should happen to the customer's wallet, the unsold milk, and the customer's notifications?**
 The wallet is untouched — `not_delivered` never runs the charge transaction ("not delivered = never charged"), so there's nothing to refund because nothing was taken. Unsold milk: the rider already picked it up from the hub before attempting the stop, so the app can't un-pick it — a real gap, noted as an assumption; we track what should be delivered, not the physical return of unsold stock after a failed stop. Notifications: push was cut (needs the paid FCM/Blaze tier), so the customer sees it live instead — the order's home card and calendar switch to "Not delivered" with the reason as soon as the rider's event syncs. The streak either freezes (`address_not_found`, nobody's clear fault) or resets (`customer_unavailable`, `gate_locked`, the customer's own fault) — a deliberate distinction.
@@ -268,4 +279,4 @@ Delivered-before-7:00-AM % — the dashboard's lead card. Fresh milk between 5 a
 The streak (30 days → free curd, 90 days → ₹100 wallet credit) does more than a one-time bonus, because it rewards sustained daily delivery — the actual subscribed behavior — rather than a single recharge, and a bad day resets it, creating a real "don't break the chain" pull to stay subscribed rather than skip or cancel. Abuse: the comparable recharge bonus is capped per customer via a server-side `offer_redemptions` row keyed by `uid` (one redemption, period), and the new-customer intro price is additionally guarded by a normalized address and a device ID, not just a phone number — so opening three new phone numbers at the same flat, on the same phone, doesn't get three intro prices or three bonuses.
 
 **8. What did you cut, and what would you build next with one more week?**
-Cut: push notifications (needs the paid Blaze/FCM tier — the apps show the same information live instead), iOS and customer web, admin charts/pagination/order-editing beyond wallet adjustments and review resolution, Razorpay-side refunds (manual wallet credit instead), referral codes/tiers/scratch cards, and automated widget/UI tests (unit, wallet-idempotency, RLS and sync-engine tests exist; screens were checked by hand). With one more week: add a small real-time layer (a web-push service worker for the admin panel, a lightweight poll-based in-app alert for mobile) to close most of the notification gap without a paid plan.
+Cut: push notifications (needs the paid Blaze/FCM tier — the apps show the same information live instead), a live payment gateway (Razorpay/Paytm are both wired up but bypassed in demo mode for lack of a merchant account), iOS and customer web, admin charts/pagination/order-editing beyond wallet adjustments and review resolution, Razorpay-side refunds (manual wallet credit instead), referral codes/tiers/scratch cards, and automated widget/UI tests (unit, wallet-idempotency, RLS and sync-engine tests exist; screens were checked by hand). With one more week: point `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` at a real test account to turn the demo bypass off, and add a small real-time layer (a web-push service worker for the admin panel, a lightweight poll-based in-app alert for mobile) to close most of the notification gap without a paid plan.

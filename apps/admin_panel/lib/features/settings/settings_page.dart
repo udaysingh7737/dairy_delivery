@@ -8,6 +8,7 @@ import '../../core/combine.dart';
 import '../../core/data/admin_repository.dart';
 import '../../core/page.dart';
 import '../../core/stream_cubit.dart';
+import '../../core/widgets.dart';
 import 'settings_data.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -147,7 +148,7 @@ class _SettingsFormState extends State<_SettingsForm> {
               child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _saving ? null : _save, child: const Text('Save settings')),
+          BusyButton(busy: _saving, onPressed: _save, child: const Text('Save settings')),
         ],
       ),
     ),

@@ -191,17 +191,44 @@ class _NextStop extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                flex: 10,
+                flex: 12,
                 child: OutlinedButton.icon(
-                  onPressed: () => openNavigation(lat: stop.lat, lng: stop.lng, address: stop.addressText),
-                  icon: const Icon(Icons.navigation),
-                  label: const Text('Navigate'),
+                  onPressed: () => openNavigation(
+                    lat: stop.lat,
+                    lng: stop.lng,
+                    address: stop.addressText,
+                  ),
+                  icon: const Icon(Icons.navigation_rounded, size: 20),
+                  label: const Text(
+                    'Navigate',
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 18,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(flex: 14, child: FilledButton(onPressed: onMark, child: const Text('Mark stop'))),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 14,
+                child: FilledButton(
+                  onPressed: onMark,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                  ),
+                  child: const Text(
+                    'Mark Delivered',
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
+                ),
+              ),
             ],
-          ),
+          )
         ],
       ),
     );

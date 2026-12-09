@@ -3,6 +3,7 @@ import 'package:shared/shared.dart';
 
 import '../../app/di.dart';
 import '../../core/actions.dart';
+import '../../core/widgets.dart';
 
 /// Admin decision on one needs_review order. A note is required and goes to
 /// audit_logs. "Delivered" charges the wallet now (idempotently, on the
@@ -103,8 +104,9 @@ class _ResolveDialogState extends State<ResolveDialog> {
       ),
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(
-          onPressed: _saving ? null : _save,
+        BusyButton(
+          busy: _saving,
+          onPressed: _save,
           child: Text(widget.delivered ? 'Charge ${formatPaise(o.totalPaise)}' : 'Mark not delivered'),
         ),
       ],

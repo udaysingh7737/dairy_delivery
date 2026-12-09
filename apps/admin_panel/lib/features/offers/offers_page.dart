@@ -8,6 +8,7 @@ import '../../core/combine.dart';
 import '../../core/data/admin_repository.dart';
 import '../../core/page.dart';
 import '../../core/stream_cubit.dart';
+import '../../core/widgets.dart';
 import 'offer_dialog.dart';
 import 'offers_data.dart';
 
@@ -179,7 +180,7 @@ class _Table extends StatelessWidget {
         DataCell(Text('${r.uses}× · ${r.customers} customer${r.customers == 1 ? '' : 's'}')),
         DataCell(Text(formatPaise(r.discountPaise))),
         DataCell(
-          Switch(
+          BusySwitch(
             value: o.active,
             onChanged: (v) => runAction(
               () => getIt<FunctionsClient>().adminUpsertOffer(

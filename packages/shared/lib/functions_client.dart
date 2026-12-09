@@ -294,6 +294,10 @@ class FunctionsClient {
   Future<RechargeResult> verifyPayment({required String rzpOrderId, required String rzpPaymentId, required String signature}) async =>
       RechargeResult.fromMap(await _call('verifyPayment', {'rzpOrderId': rzpOrderId, 'rzpPaymentId': rzpPaymentId, 'signature': signature}));
 
+  /// DEMO: credits the wallet without any payment gateway (server flag DEMO_PAYMENTS).
+  Future<RechargeResult> demoRecharge({required int amountPaise}) async =>
+      RechargeResult.fromMap(await _call('demoRecharge', {'amountPaise': amountPaise}));
+
   Future<PaytmOrder> createPaytmOrder({required int amountPaise}) async =>
       PaytmOrder.fromMap(await _call('createPaytmOrder', {'amountPaise': amountPaise}));
 

@@ -3,6 +3,7 @@ import 'package:shared/shared.dart';
 
 import '../../app/di.dart';
 import '../../core/actions.dart';
+import '../../core/widgets.dart';
 
 /// Edits an existing rider's name and/or mobile number (adminUpdateRider.ts).
 /// Changing the number repoints their login to the same account — it does
@@ -88,7 +89,7 @@ class _EditRiderDialogState extends State<EditRiderDialog> {
       ),
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _saving ? null : _save, child: const Text('Save')),
+        BusyButton(busy: _saving, onPressed: _save, child: const Text('Save')),
       ],
     );
   }

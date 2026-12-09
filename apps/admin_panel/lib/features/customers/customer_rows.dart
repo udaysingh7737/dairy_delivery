@@ -34,12 +34,21 @@ List<CustomerRow> buildCustomerRows(
   List<Product> products,
 ) {
   final byId = {for (final p in products) p.id: p};
+  // Group subscriptions by customer ONCE (O(customers + subs)) instead of
+  // scanning the whole subscriptions list again for every single customer
+  // (O(customers × subs)). This list is rebuilt on every wallet/subscription
+  // change anywhere (the tick job touches many wallets at once), so the old
+  // quadratic scan is what made the customers page feel slow as the dairy grew.
+  final byUid = <String, List<Subscription>>{};
+  for (final s in activeSubs) {
+    (byUid[s.uid] ??= []).add(s);
+  }
   return [
     for (final c in customers)
       CustomerRow(
         user: c,
         balancePaise: balances[c.uid] ?? 0,
-        subscriptionSummary: summarize(activeSubs.where((s) => s.uid == c.uid).toList(), byId),
+        subscriptionSummary: summarize(byUid[c.uid] ?? const [], byId),
       ),
   ];
 }

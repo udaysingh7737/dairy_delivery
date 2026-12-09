@@ -205,8 +205,9 @@ class _Recharge extends StatelessWidget {
     final gateway = await _pickGateway(context);
     if (gateway == null || !context.mounted) return;
     cubit.selectGateway(gateway);
-    final order = await cubit.startRecharge();
-    if (order == null || !context.mounted) return;
+    // DEMO: no gateway call. Preview the bonus locally; the server credits on confirm.
+    final preview = cubit.state.bonusFor(cubit.state.selectedPaise);
+    final order = (amountPaise: cubit.state.selectedPaise, bonusPaise: preview?.bonusPaise ?? 0, offerTitle: preview?.title);
 
     // The server's bonus, shown before paying.
     final go = await showModalBottomSheet<bool>(
@@ -255,7 +256,7 @@ class _Recharge extends StatelessWidget {
     );
     if (go != true || !context.mounted) return;
 
-    final result = await cubit.pay(order);
+    final result = await cubit.demoPay();
     if (result == null || !context.mounted) return;
     await showDialog<void>(
       context: context,

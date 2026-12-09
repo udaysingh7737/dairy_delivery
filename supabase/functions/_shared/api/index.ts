@@ -17,6 +17,7 @@ import { createSubscription } from './createSubscription.ts';
 import { getSyncAnchor } from './getSyncAnchor.ts';
 import { getUploadSignature } from './getUploadSignature.ts';
 import { raiseComplaint } from './raiseComplaint.ts';
+import { demoRecharge } from './demoRecharge.ts';
 import { registerCustomer } from './registerCustomer.ts';
 import { riderReorderStops } from './riderReorderStops.ts';
 import { submitDeliveryEvents } from './submitDeliveryEvents.ts';
@@ -33,6 +34,7 @@ export const handlers: Record<string, Handler> = {
   addOnTomorrow,
   createRechargeOrder,
   verifyPayment,
+  demoRecharge,
   createPaytmOrder,
   verifyPaytmPayment,
   raiseComplaint,

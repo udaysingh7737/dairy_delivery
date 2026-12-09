@@ -3,6 +3,7 @@ import 'package:shared/shared.dart';
 
 import '../../app/di.dart';
 import '../../core/actions.dart';
+import '../../core/widgets.dart';
 
 /// Resolves an open complaint, with an optional refund (credited to the
 /// wallet the same way any other refund is — see adminResolveComplaint.ts).
@@ -84,7 +85,7 @@ class _ResolveComplaintDialogState extends State<ResolveComplaintDialog> {
       ),
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _saving ? null : _save, child: const Text('Resolve')),
+        BusyButton(busy: _saving, onPressed: _save, child: const Text('Resolve')),
       ],
     );
   }

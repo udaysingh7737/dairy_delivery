@@ -146,6 +146,20 @@ class WalletCubit extends Cubit<WalletState> {
     }
   }
 
+  /// DEMO: no gateway call at all. The server credits the wallet (and bonus) at once.
+  Future<RechargeResult?> demoPay() async {
+    if (state.busy) return null;
+    emit(state.copyWith(busy: true));
+    try {
+      final result = await _functions.demoRecharge(amountPaise: state.selectedPaise);
+      emit(state.copyWith(busy: false));
+      return result;
+    } catch (e) {
+      emit(state.copyWith(busy: false, message: friendlyError(e)));
+      return null;
+    }
+  }
+
   /// Steps 2–3: checkout, then server verification. Returns the credit, or null.
   Future<RechargeResult?> pay(RechargeOrder order) async {
     emit(state.copyWith(busy: true));

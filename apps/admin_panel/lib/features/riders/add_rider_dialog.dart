@@ -3,6 +3,7 @@ import 'package:shared/shared.dart';
 
 import '../../app/di.dart';
 import '../../core/actions.dart';
+import '../../core/widgets.dart';
 import 'riders_data.dart';
 
 /// Creates a rider account for a phone number (they then sign in with an OTP
@@ -127,7 +128,7 @@ class _AddRiderDialogState extends State<AddRiderDialog> {
       ),
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _saving ? null : _save, child: const Text('Add rider')),
+        BusyButton(busy: _saving, onPressed: _save, child: const Text('Add rider')),
       ],
     );
   }

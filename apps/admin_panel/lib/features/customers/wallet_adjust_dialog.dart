@@ -103,7 +103,7 @@ class _WalletAdjustDialogState extends State<WalletAdjustDialog> {
     ),
     actions: [
       TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-      FilledButton(onPressed: _saving ? null : _save, child: Text(_credit ? 'Credit wallet' : 'Debit wallet')),
+      BusyButton(busy: _saving, onPressed: _save, child: Text(_credit ? 'Credit wallet' : 'Debit wallet')),
     ],
   );
 }

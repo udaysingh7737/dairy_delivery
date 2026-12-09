@@ -8,6 +8,7 @@ import '../../core/data/admin_repository.dart';
 import '../../core/money_input.dart';
 import '../../core/page.dart';
 import '../../core/stream_cubit.dart';
+import '../../core/widgets.dart';
 
 /// Catalogue management. Products are never deleted: old orders and
 /// subscriptions point at them. Switching one off hides it from new
@@ -62,7 +63,7 @@ class _Table extends StatelessWidget {
                   DataCell(Text(formatPaise(p.pricePaise))),
                   DataCell(Text(p.returnableBottle ? 'Yes' : '—')),
                   DataCell(
-                    Switch(
+                    BusySwitch(
                       value: p.active,
                       onChanged: (v) => runAction(
                         () => getIt<FunctionsClient>().adminUpsertProduct(
@@ -189,7 +190,7 @@ class _ProductDialogState extends State<_ProductDialog> {
     ),
     actions: [
       TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-      FilledButton(onPressed: _saving ? null : _save, child: const Text('Save')),
+      BusyButton(busy: _saving, onPressed: _save, child: const Text('Save')),
     ],
   );
 }

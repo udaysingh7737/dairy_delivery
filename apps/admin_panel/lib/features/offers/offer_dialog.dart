@@ -4,6 +4,7 @@ import 'package:shared/shared.dart';
 import '../../app/di.dart';
 import '../../core/actions.dart';
 import '../../core/money_input.dart';
+import '../../core/widgets.dart';
 
 /// Create or edit an offer. Schedule = start and end date (inclusive).
 /// Amounts are typed in rupees and sent as integer paise.
@@ -201,7 +202,7 @@ class _OfferDialogState extends State<OfferDialog> {
     ),
     actions: [
       TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-      FilledButton(onPressed: _saving ? null : _save, child: const Text('Save')),
+      BusyButton(busy: _saving, onPressed: _save, child: const Text('Save')),
     ],
   );
 }
